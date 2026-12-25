@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CleanMeta — Local Metadata Inspector & Stripper</title>
+  <!-- Lightweight client-side libraries via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/exifr/dist/full.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --surface: #13171d;
+      --surface-2: #1a2029;
+      --border: #252c38;
+      --text: #e8ecf1;
+      --muted: #8b95a5;
+      --accent: #4f8cff;
+      --accent-hover: #6aa0ff;
+      --danger: #ff5d6c;
+      --ok: #3ddc97;
+      --warn: #f5b942;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #131926 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 20px 64px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ok);
+      background: rgba(61, 220, 151, 0.1);
+      border: 1px solid rgba(61, 220, 151, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .dropzone {
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 52px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(79, 140, 255, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .dropzone-icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+      opacity: 0.9;
+    }
+
+    .dropzone h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .dropzone p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .formats {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    #fileInput { display: none; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-top: 24px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .card.visible { display: block; }
+
+    .file-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .file-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .file-name {
+      font-weight: 600;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 380px;
+    }
+
+    .file-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: #3a4557;
+    }
+
+    .status-bar {
+      padding: 12px 22px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-ok { color: var(--ok); }
+    .status-warn { color: var(--warn); }
+    .status-danger { color: var(--danger); }
+
+    .table-wrap {
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 22px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      width: 34%;
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    td {
+      color: var(--text);
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    tr:last-child th,
+    tr:last-child td { border-bottom: none; }
+
+    .empty {
+      padding: 36px 22px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .toast {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+    .toast.success {
+      background: rgba(61, 220, 151, 0.1);
+      border: 1px solid rgba(61, 220, 151, 0.3);
+      color: var(--ok);
+    }
+    .toast.info {
+      background: rgba(79, 140, 255, 0.1);
+      border: 1px solid rgba(79, 140, 255, 0.3);
+      color: #a9c8ff;
+    }
+    .toast.error {
+      background: rgba(255, 93, 108, 0.1);
+      border: 1px solid rgba(255, 93, 108, 0.3);
+      color: var(--danger);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 36px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">● 100% Local · Nothing Leaves Your Device</div>
+      <h1>CleanMeta</h1>
+      <p>Drop a photo, PDF, or audio file to see what hidden metadata is baked inside—and download a cleaned copy in one click.</p>
+    </header>
+
+    <div class="dropzone" id="dropzone">
+      <div class="dropzone-icon">🛡️</div>
+      <h2>Drop a file here or click to browse</h2>
+      <p>Processed entirely inside your browser memory.</p>
+      <div class="formats">
+        <span class="pill">JPEG / PNG / WebP</span>
+        <span class="pill">PDF</span>
+        <span class="pill">MP3 (ID3)</span>
+      </div>
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,application/pdf,audio/mpeg,.mp3" />
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="card" id="resultCard">
+      <div class="file-header">
+        <div class="file-meta">
+          <div class="thumb" id="thumb">📄</div>
+          <div>
+            <div class="file-name" id="fileName">—</div>
+            <div class="file-sub" id="fileSub">—</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn-ghost" id="resetBtn">New File</button>
+          <button class="btn-primary" id="stripBtn">Strip &amp; Download Clean Copy</button>
+        </div>
+      </div>
+
+      <div class="status-bar" id="statusBar"></div>
+      <div class="table-wrap" id="tableWrap"></div>
+    </div>
+
+    <footer>
+      CleanMeta runs offline in your browser once loaded. For sensitive documents, always double-check the downloaded copy before sharing.
+    </footer>
+  </div>
+
+  <script>
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const resultCard = document.getElementById('resultCard');
+    const thumb = document.getElementById('thumb');
+    const fileNameEl = document.getElementById('fileName');
+    const fileSubEl = document.getElementById('fileSub');
+    const statusBar = document.getElementById('statusBar');
+    const tableWrap = document.getElementById('tableWrap');
+    const stripBtn = document.getElementById('stripBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const toast = document.getElementById('toast');
+
+    let currentFile = null;
+    let currentKind = null; // 'image' | 'pdf' | 'mp3'
+    let currentBuffer = null;
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      const kb = bytes / 1024;
+      if (kb < 1024) return kb.toFixed(1) + ' KB';
+      return (kb / 1024).toFixed(2) + ' MB';
+    }
+
+    function showToast(msg, type = 'info') {
+      toast.textContent = msg;
+      toast.className = 'toast show ' + type;
+    }
+
+    function clearToast() {
+      toast.className = 'toast';
+    }
+
+    function cleanFileName(name) {
+      const idx = name.lastIndexOf('.');
+      if (idx === -1) return name + '-clean';
+      return name.slice(0, idx) + '-clean' + name.slice(idx);
+    }
+
+    function triggerDownload(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function formatValue(val) {
+      if (val === null || val === undefined) return '';
+      if (val instanceof Date) return val.toISOString();
+      if (val instanceof Uint8Array || ArrayBuffer.isView(val)) {
+        return `[Binary data: ${val.byteLength} bytes]`;
+      }
+      if (Array.isArray(val)) return val.join(', ');
+      if (typeof val === 'object') return JSON.stringify(val);
+      return String(val);
+    }
+
+    function renderEntries(entries, riskNote = '') {
+      if (!entries.length) {
+        statusBar.innerHTML = `<span class="status-ok">✓ No common metadata tags detected.</span><span>${riskNote}</span>`;
+        tableWrap.innerHTML = `<div class="empty">Nothing obvious found in standard header fields. You can still download a re-saved clean copy to be extra safe.</div>`;
+        return;
+      }
+
+      const hasGPS = entries.some(([k]) => /gps|latitude|longitude/i.test(k));
+      const statusClass = hasGPS ? 'status-danger' : 'status-warn';
+      const statusText = hasGPS
+        ? `⚠ ${entries.length} metadata fields found (includes location/GPS data)`
+        : `• ${entries.length} metadata fields found`;
+
+      statusBar.innerHTML = `<span class="${statusClass}">${statusText}</span><span>${riskNote}</span>`;
+
+      const rows = entries.map(([key, value]) => `
+        <tr>
+          <th>${escapeHtml(key)}</th>
+          <td>${escapeHtml(value)}</td>
+        </tr>
+      `).join('');
+
+      tableWrap.innerHTML = `<table><tbody>${rows}</tbody></table>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // --- MP3 ID3v2 / ID3v1 Parser & Stripper ---
+    function parseMp3ID3(buffer) {
+      const bytes = new Uint8Array(buffer);
+      const entries = [];
+      let id3v2Size = 0;
+
+      if (bytes.length >= 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+        const major = bytes[3];
+        const size = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
+        id3v2Size = 10 + size;
+        entries.push(['ID3v2 Version', `2.${major}.${bytes[4]}`]);
+        entries.push(['ID3v2 Header Size', `${id3v2Size} bytes`]);
+
+        // Parse simple text frames (TIT2, TPE1, TALB, TYER, TDRC, TCON, COMM, etc.)
+        const labels = {
+          TIT2: 'Title', TPE1: 'Artist', TALB: 'Album', TYER: 'Year',
+          TDRC: 'Recording Date', TCON: 'Genre', TRCK: 'Track',
+          TENC: 'Encoded By', TSSE: 'Encoder', TPOS: 'Disc', COMM: 'Comment'
+        };
+        let pos = 10;
+        const end = Math.min(id3v2Size, bytes.length);
+        const decoderUtf8 = new TextDecoder('utf-8', { fatal: false });
+        const decoderLatin = new TextDecoder('iso-8859-1');
+
+        while (pos + 10 <= end) {
+          const frameId = String.fromCharCode(bytes[pos], bytes[pos+1], bytes[pos+2], bytes[pos+3]);
+          if (!/^[A-Z0-9]{4}$/.test(frameId)) break;
+          const frameSize = major === 4
+            ? ((bytes[pos+4] & 0x7f) << 21) | ((bytes[pos+5] & 0x7f) << 14) | ((bytes[pos+6] & 0x7f) << 7) | (bytes[pos+7] & 0x7f)
+            : (bytes[pos+4] << 24) | (bytes[pos+5] << 16) | (bytes[pos+6] << 8) | bytes[pos+7];
+          pos += 10;
+          if (frameSize <= 0 || pos + frameSize > end) break;
+
+          if (frameId.startsWith('T')) {
+            const enc = bytes[pos];
+            const raw = bytes.subarray(pos + 1, pos + frameSize);
+            const text = (enc === 3 ? decoderUtf8.decode(raw) : decoderLatin.decode(raw)).replace(/\0/g, '').trim();
+            if (text) entries.push([labels[frameId] || frameId, text]);
+          } else if (frameId === 'APIC') {
+            entries.push(['Embedded Cover Art', `${frameSize} bytes`]);
+          }
+          pos += frameSize;
+        }
+      }
+
+      // Check ID3v1 tag at end of file (last 128 bytes starting with "TAG")
+      if (bytes.length >= 128) {
+        const tail = bytes.subarray(bytes.length - 128);
+        if (tail[0] === 0x54 && tail[1] === 0x41 && tail[2] === 0x47) {
+          const dec = new TextDecoder('iso-8859-1');
+          const clean = (s) => dec.decode(s).replace(/\0/g, '').trim();
+          const title = clean(tail.subarray(3, 33));
+          const artist = clean(tail.subarray(33, 63));
+          const album = clean(tail.subarray(63, 93));
+          const year = clean(tail.subarray(93, 97));
+          if (title) entries.push(['ID3v1 Title', title]);
+          if (artist) entries.push(['ID3v1 Artist', artist]);
+          if (album) entries.push(['ID3v1 Album', album]);
+          if (year) entries.push(['ID3v1 Year', year]);
+        }
+      }
+
+      return { entries, id3v2Size };
+    }
+
+    function stripMp3ID3(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let start = 0;
+      let end = bytes.length;
+
+      if (bytes.length >= 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+        const size = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
+        start = Math.min(10 + size, bytes.length);
+      }
+      if (end - start >= 128) {
+        const tail = bytes.subarray(end - 128, end);
+        if (tail[0] === 0x54 && tail[1] === 0x41 && tail[2] === 0x47) {
+          end -= 128;
+        }
+      }
+      return new Blob([bytes.subarray(start, end)], { type: 'audio/mpeg' });
+    }
+
+    // --- File Handling ---
+    async function handleFile(file) {
+      if (!file) return;
+      clearToast();
+      currentFile = file;
+      currentBuffer = await file.arrayBuffer();
+
+      fileNameEl.textContent = file.name;
+      fileSubEl.textContent = `${file.type || 'Unknown type'} · ${formatBytes(file.size)}`;
+      resultCard.classList.add('visible');
+      stripBtn.disabled = false;
+
+      if (file.type.startsWith('image/')) {
+        currentKind = 'image';
+        const url = URL.createObjectURL(file);
+        thumb.innerHTML = `<img src="${url}" alt="preview" />`;
+
+        try {
+          const data = await exifr.parse(file, true);
+          const entries = data
+            ? Object.entries(data)
+                .map(([k, v]) => [k, formatValue(v)])
+                .filter(([, v]) => v !== '')
+            : [];
+          renderEntries(entries, 'Clean copy re-encoded via Canvas');
+        } catch (err) {
+          renderEntries([], 'Could not parse extended EXIF');
+        }
+      } else if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+        currentKind = 'pdf';
+        thumb.textContent = '📑';
+        try {
+          const pdfDoc = await PDFLib.PDFDocument.load(currentBuffer, { ignoreEncryption: true });
+          const pairs = [
+            ['Title', pdfDoc.getTitle()],
+            ['Author', pdfDoc.getAuthor()],
+            ['Subject', pdfDoc.getSubject()],
+            ['Keywords', pdfDoc.getKeywords()],
+            ['Creator', pdfDoc.getCreator()],
+            ['Producer', pdfDoc.getProducer()],
+            ['Creation Date', pdfDoc.getCreationDate()?.toISOString()],
+            ['Modification Date', pdfDoc.getModificationDate()?.toISOString()],
+            ['Pages', pdfDoc.getPageCount()]
+          ].filter(([, v]) => v !== undefined && v !== null && v !== '');
+          renderEntries(pairs, 'Wipes PDF info fields & saves clean copy');
+        } catch (err) {
+          renderEntries([], 'Encrypted or unreadable PDF header');
+          showToast('This PDF may be encrypted or use an unsupported structure.', 'error');
+        }
+      } else if (file.type === 'audio/mpeg' || file.name.toLowerCase().endsWith('.mp3')) {
+        currentKind = 'mp3';
+        thumb.textContent = '🎵';
+        const { entries } = parseMp3ID3(currentBuffer);
+        renderEntries(entries, 'Strips ID3v1 & ID3v2 tags');
+      } else {
+        currentKind = null;
+        thumb.textContent = '❓';
+        stripBtn.disabled = true;
+        renderEntries([], 'Unsupported file format');
+        showToast('Please drop a JPEG, PNG, WebP, PDF, or MP3 file.', 'error');
+      }
+    }
+
+    stripBtn.addEventListener('click', async () => {
+      if (!currentFile || !currentKind) return;
+      stripBtn.disabled = true;
+      stripBtn.textContent = 'Cleaning...';
+
+      try {
+        if (currentKind === 'image') {
+          const img = new Image();
+          const url = URL.createObjectURL(currentFile);
+          await new Promise((res, rej) => {
+            img.onload = res;
+            img.onerror = rej;
+            img.src = url;
+          });
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          URL.revokeObjectURL(url);
+
+          const outType = currentFile.type === 'image/png' ? 'image/png'
+            : currentFile.type === 'image/webp' ? 'image/webp'
+            : 'image/jpeg';
+          const quality = outType === 'image/png' ? undefined : 0.92;
+
+          const blob = await new Promise((res) => canvas.toBlob(res, outType, quality));
+          triggerDownload(blob, cleanFileName(currentFile.name));
+          showToast(`Downloaded ${cleanFileName(currentFile.name)} (${formatBytes(blob.size)}) with metadata stripped.`, 'success');
+        } else if (currentKind === 'pdf') {
+          const pdfDoc = await PDFLib.PDFDocument.load(currentBuffer, { ignoreEncryption: true });
+          pdfDoc.setTitle('');
+          pdfDoc.setAuthor('');
+          pdfDoc.setSubject('');
+          pdfDoc.setKeywords([]);
+          pdfDoc.setCreator('');
+          pdfDoc.setProducer('');
+          const cleanBytes = await pdfDoc.save();
+          const blob = new Blob([cleanBytes], { type: 'application/pdf' });
+          triggerDownload(blob, cleanFileName(currentFile.name));
+          showToast(`Downloaded ${cleanFileName(currentFile.name)} (${formatBytes(blob.size)}) with PDF info fields cleared.`, 'success');
+        } else if (currentKind === 'mp3') {
+          const blob = stripMp3ID3(currentBuffer);
+          triggerDownload(blob, cleanFileName(currentFile.name));
+          showToast(`Downloaded ${cleanFileName(currentFile.name)} (${formatBytes(blob.size)}) with ID3 tags removed.`, 'success');
+        }
+      } catch (err) {
+        showToast('Something went wrong while cleaning this file.', 'error');
+      } finally {
+        stripBtn.disabled = false;
+        stripBtn.textContent = 'Strip & Download Clean Copy';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      currentFile = null;
+      currentKind = null;
+      currentBuffer = null;
+      fileInput.value = '';
+      resultCard.classList.remove('visible');
+      clearToast();
+    });
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      handleFile(e.dataTransfer.files[0]);
+    });
+  </script>
+</body>
+</html>
