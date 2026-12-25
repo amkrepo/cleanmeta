@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CleanMeta — Local Metadata Inspector, Editor & Stripper</title>
+  <title>CleanMeta — Deep Metadata Inspector, Editor & Stripper</title>
   <script src="https://cdn.jsdelivr.net/npm/exifr/dist/full.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -44,13 +44,13 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 32px 20px 64px;
+      padding: 32px 20px 72px;
       line-height: 1.5;
       transition: background 0.2s, color 0.2s;
     }
 
     .container {
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
     }
 
@@ -58,8 +58,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -79,7 +80,7 @@
 
     header {
       text-align: center;
-      margin-bottom: 28px;
+      margin-bottom: 26px;
     }
 
     h1 {
@@ -92,7 +93,7 @@
     header p {
       color: var(--muted);
       font-size: 15px;
-      max-width: 580px;
+      max-width: 640px;
       margin: 0 auto;
     }
 
@@ -100,7 +101,7 @@
       background: var(--surface);
       border: 2px dashed var(--border);
       border-radius: var(--radius);
-      padding: 46px 24px;
+      padding: 44px 24px;
       text-align: center;
       cursor: pointer;
       transition: border-color 0.2s, background 0.2s, transform 0.15s;
@@ -113,27 +114,17 @@
       transform: translateY(-1px);
     }
 
-    .dropzone-icon {
-      font-size: 34px;
-      margin-bottom: 10px;
-    }
+    .dropzone-icon { font-size: 34px; margin-bottom: 10px; }
 
-    .dropzone h2 {
-      font-size: 18px;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
+    .dropzone h2 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
 
-    .dropzone p {
-      color: var(--muted);
-      font-size: 14px;
-    }
+    .dropzone p { color: var(--muted); font-size: 14px; }
 
     .formats {
       display: flex;
       justify-content: center;
       gap: 8px;
-      margin-top: 16px;
+      margin-top: 14px;
       flex-wrap: wrap;
     }
 
@@ -151,15 +142,15 @@
     .queue-bar {
       display: none;
       margin-top: 14px;
-      padding: 10px 14px;
+      padding: 12px 16px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 13px;
       color: var(--muted);
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
@@ -169,11 +160,12 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     .q-btn {
       font-size: 12px;
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 7px;
       background: var(--surface-2);
       color: var(--text);
@@ -183,7 +175,7 @@
 
     .q-btn.active {
       border-color: var(--accent);
-      background: rgba(79, 140, 255, 0.14);
+      background: rgba(79, 140, 255, 0.15);
     }
 
     .card {
@@ -228,11 +220,7 @@
       flex-shrink: 0;
     }
 
-    .thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
 
     .file-name {
       font-weight: 600;
@@ -240,36 +228,29 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 360px;
+      max-width: 340px;
     }
 
     .file-sub {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
-    .actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     button {
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 9px;
       border: 1px solid transparent;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s, opacity 0.15s;
     }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-
+    .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -278,18 +259,19 @@
       color: var(--ok);
       border-color: rgba(61, 220, 151, 0.35);
     }
-
     .btn-secondary:hover { background: rgba(61, 220, 151, 0.22); }
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-ghost {
       background: transparent;
       color: var(--muted);
       border-color: var(--border);
     }
-
-    .btn-ghost:hover {
-      color: var(--text);
-      border-color: var(--accent);
+    .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+    .btn-ghost.active-filter {
+      color: var(--warn);
+      border-color: var(--warn);
+      background: rgba(245, 185, 66, 0.12);
     }
 
     .geo-banner {
@@ -302,31 +284,17 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-
     .geo-banner.visible { display: flex; }
 
-    .geo-info strong {
-      color: var(--danger);
-      display: block;
-      font-size: 13.5px;
-    }
-
+    .geo-info strong { color: var(--danger); display: block; font-size: 13.5px; }
     .geo-info span {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12.5px;
-      color: var(--text);
     }
-
-    .geo-link {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--accent);
-      text-decoration: none;
-    }
-
+    .geo-link { font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }
     .geo-link:hover { text-decoration: underline; }
 
-    .status-bar {
+    .toolbar-row {
       padding: 12px 22px;
       font-size: 13px;
       border-bottom: 1px solid var(--border);
@@ -337,20 +305,31 @@
       flex-wrap: wrap;
     }
 
+    .filter-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12.5px;
+      min-width: 180px;
+    }
+    .search-input:focus { outline: none; border-color: var(--accent); }
+
     .status-ok { color: var(--ok); font-weight: 600; }
     .status-warn { color: var(--warn); font-weight: 600; }
     .status-danger { color: var(--danger); font-weight: 600; }
 
-    .table-wrap {
-      max-height: 360px;
-      overflow-y: auto;
-    }
+    .table-wrap { max-height: 400px; overflow-y: auto; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
 
     th, td {
       text-align: left;
@@ -359,73 +338,94 @@
       vertical-align: top;
     }
 
-    th {
-      color: var(--muted);
-      font-weight: 600;
-      width: 34%;
-    }
+    th { color: var(--muted); font-weight: 600; width: 34%; }
 
     td {
       color: var(--text);
       word-break: break-word;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    tr.sensitive-row { background: rgba(245, 185, 66, 0.06); }
+    tr.sensitive-row th { color: var(--warn); }
+    tr.geo-row { background: rgba(255, 93, 108, 0.08); }
+    tr.geo-row th { color: var(--danger); }
+
+    .tag-pill {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 10.5px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      vertical-align: middle;
+    }
+    .tag-geo { background: rgba(255, 93, 108, 0.18); color: var(--danger); }
+    .tag-priv { background: rgba(245, 185, 66, 0.18); color: var(--warn); }
+
+    tr:last-child th, tr:last-child td { border-bottom: none; }
+
+    .empty { padding: 30px 22px; text-align: center; color: var(--muted); font-size: 13.5px; }
+
+    .diff-section {
+      display: none;
+      padding: 18px 22px;
+      border-top: 1px solid var(--border);
+      background: rgba(61, 220, 151, 0.04);
+    }
+    .diff-section.visible { display: block; }
+    .diff-section h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 10px; color: var(--ok); }
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .diff-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .diff-box h4 {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 12.5px;
-    }
-
-    tr:last-child th,
-    tr:last-child td { border-bottom: none; }
-
-    .empty {
-      padding: 32px 22px;
-      text-align: center;
       color: var(--muted);
-      font-size: 14px;
+      margin-bottom: 8px;
     }
+    .diff-item { padding: 3px 0; border-bottom: 1px dashed var(--border); word-break: break-word; }
+    .diff-item:last-child { border-bottom: none; }
+    .removed-key { color: var(--danger); }
+    .changed-key { color: var(--warn); }
+    .kept-key { color: var(--ok); }
 
     .editor-section {
       padding: 20px 22px;
       border-top: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.015);
     }
-
     .editor-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
       flex-wrap: wrap;
     }
-
-    .editor-head h3 {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .editor-note {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
+    .editor-head h3 { font-size: 15px; font-weight: 700; }
+    .editor-note { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
 
     .field-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
     }
-
-    .field-box {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field-box label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
+    .field-box { display: flex; flex-direction: column; gap: 5px; }
+    .field-box label { font-size: 12px; font-weight: 600; color: var(--muted); }
     .field-box input {
       width: 100%;
       padding: 9px 11px;
@@ -436,18 +436,9 @@
       font-family: inherit;
       font-size: 13px;
     }
+    .field-box input:focus { outline: none; border-color: var(--accent); }
 
-    .field-box input:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .editor-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-      flex-wrap: wrap;
-    }
+    .editor-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
 
     .toast {
       margin-top: 14px;
@@ -456,7 +447,6 @@
       font-size: 13.5px;
       display: none;
     }
-
     .toast.show { display: block; }
     .toast.success {
       background: rgba(61, 220, 151, 0.12);
@@ -491,18 +481,18 @@
 
     <header>
       <h1>CleanMeta</h1>
-      <p>Inspect hidden metadata, check geolocation coordinates, edit editable tags manually, or strip everything into a clean copy right in your browser.</p>
+      <p>Deep local metadata inspection, geolocation checks, manual tag editing (PDF, Office &amp; MP3), batch ZIP cleaning, and before-and-after verification.</p>
     </header>
 
     <div class="dropzone" id="dropzone">
       <div class="dropzone-icon">🛡️</div>
       <h2>Drop one or more files here, or click to browse</h2>
-      <p>All inspection, editing, and stripping runs locally in memory.</p>
+      <p>Processed entirely in your browser memory—no server uploads.</p>
       <div class="formats">
-        <span class="pill">JPEG / PNG / WebP</span>
-        <span class="pill">PDF</span>
-        <span class="pill">MP3 (ID3)</span>
-        <span class="pill">DOCX / XLSX / PPTX</span>
+        <span class="pill">JPEG / PNG / WebP (EXIF, GPS, IPTC, XMP, ICC, Chunks)</span>
+        <span class="pill">PDF (Info, XMP, Trailer, Encryption)</span>
+        <span class="pill">MP3 (ID3v1, ID3v2 Frames, Frame Header)</span>
+        <span class="pill">DOCX / XLSX / PPTX (Core, App, Archive Entries)</span>
       </div>
       <input type="file" id="fileInput" multiple accept="image/jpeg,image/png,image/webp,application/pdf,audio/mpeg,.mp3,.docx,.xlsx,.pptx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation" />
     </div>
@@ -510,6 +500,7 @@
     <div class="queue-bar" id="queueBar">
       <span id="queueLabel">Files loaded:</span>
       <div class="queue-pills" id="queuePills"></div>
+      <button class="btn-secondary" id="batchZipBtn" type="button">📦 Strip All to ZIP</button>
     </div>
 
     <div class="toast" id="toast"></div>
@@ -525,6 +516,7 @@
         </div>
         <div class="actions">
           <button class="btn-ghost" id="copyJsonBtn" type="button">Copy JSON</button>
+          <button class="btn-ghost" id="copyMdBtn" type="button">Copy Markdown</button>
           <button class="btn-ghost" id="resetBtn" type="button">Clear All</button>
           <button class="btn-primary" id="stripBtn" type="button">Strip &amp; Download Clean Copy</button>
         </div>
@@ -538,15 +530,27 @@
         <a class="geo-link" id="geoMapLink" href="#" target="_blank" rel="noopener noreferrer">View on OpenStreetMap ↗</a>
       </div>
 
-      <div class="status-bar" id="statusBar"></div>
+      <div class="toolbar-row">
+        <div id="statusSummary"></div>
+        <div class="filter-controls">
+          <input class="search-input" id="tagSearch" type="text" placeholder="Filter tags or values..." />
+          <button class="btn-ghost" id="sensitiveOnlyBtn" type="button">⚠ Sensitive Only</button>
+        </div>
+      </div>
+
       <div class="table-wrap" id="tableWrap"></div>
+
+      <div class="diff-section" id="diffSection">
+        <h3>🔍 Before &amp; After Verification Diff</h3>
+        <div class="diff-grid" id="diffGrid"></div>
+      </div>
 
       <div class="editor-section" id="editorSection">
         <div class="editor-head">
           <h3>✏️ Manual Metadata Editor</h3>
           <button class="btn-ghost" id="clearInputsBtn" type="button">Clear All Fields</button>
         </div>
-        <p class="editor-note" id="editorNote">Edit fields below and click “Save Edited Copy” for PDFs or DOCX/XLSX/PPTX files.</p>
+        <p class="editor-note" id="editorNote">Edit metadata fields and save a modified copy.</p>
         <div class="field-grid" id="fieldGrid"></div>
         <div class="editor-actions">
           <button class="btn-secondary" id="saveEditedBtn" type="button">Save Edited Copy</button>
@@ -555,7 +559,7 @@
     </div>
 
     <footer>
-      CleanMeta runs locally in your browser. Canvas image stripping removes EXIF/GPS by re-encoding pixels; PDF and Office edits update document metadata properties.
+      CleanMeta runs locally in your browser. Canvas image stripping removes EXIF/GPS/chunks by re-encoding pixels; PDF, Office, and MP3 edits modify or strip metadata headers.
     </footer>
   </div>
 
@@ -565,6 +569,7 @@
     const queueBar = document.getElementById('queueBar');
     const queueLabel = document.getElementById('queueLabel');
     const queuePills = document.getElementById('queuePills');
+    const batchZipBtn = document.getElementById('batchZipBtn');
     const resultCard = document.getElementById('resultCard');
     const thumb = document.getElementById('thumb');
     const fileNameEl = document.getElementById('fileName');
@@ -572,15 +577,19 @@
     const geoBanner = document.getElementById('geoBanner');
     const geoCoords = document.getElementById('geoCoords');
     const geoMapLink = document.getElementById('geoMapLink');
-    const statusBar = document.getElementById('statusBar');
+    const statusSummary = document.getElementById('statusSummary');
+    const tagSearch = document.getElementById('tagSearch');
+    const sensitiveOnlyBtn = document.getElementById('sensitiveOnlyBtn');
     const tableWrap = document.getElementById('tableWrap');
-    const editorSection = document.getElementById('editorSection');
+    const diffSection = document.getElementById('diffSection');
+    const diffGrid = document.getElementById('diffGrid');
     const editorNote = document.getElementById('editorNote');
     const fieldGrid = document.getElementById('fieldGrid');
     const stripBtn = document.getElementById('stripBtn');
     const saveEditedBtn = document.getElementById('saveEditedBtn');
     const clearInputsBtn = document.getElementById('clearInputsBtn');
     const copyJsonBtn = document.getElementById('copyJsonBtn');
+    const copyMdBtn = document.getElementById('copyMdBtn');
     const resetBtn = document.getElementById('resetBtn');
     const themeBtn = document.getElementById('themeBtn');
     const toast = document.getElementById('toast');
@@ -591,6 +600,17 @@
     let currentKind = null; // 'image' | 'pdf' | 'mp3' | 'office'
     let currentBuffer = null;
     let currentFile = null;
+    let sensitiveOnly = false;
+    let currentHasGeo = false;
+
+    const GEO_REGEX = /\b(gps|latitude|longitude|altitude|gpslat|gpslon|gpsdest|location)\b/i;
+    const SENSITIVE_REGEX = /\b(gps|latitude|longitude|altitude|author|creator|producer|lastmodifiedby|company|manager|artist|albumartist|composer|comment|usercomment|serial|owner|camera|make|model|lens|software|host|mac|uuid|guid|subject|keywords|date|time)\b/i;
+
+    function classifyEntry(key) {
+      if (GEO_REGEX.test(key)) return 'geo';
+      if (SENSITIVE_REGEX.test(key)) return 'sensitive';
+      return 'normal';
+    }
 
     function formatBytes(bytes) {
       if (bytes < 1024) return bytes + ' B';
@@ -599,19 +619,23 @@
       return (kb / 1024).toFixed(2) + ' MB';
     }
 
+    async function sha256Hex(buffer) {
+      const digest = await crypto.subtle.digest('SHA-256', buffer);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+    }
+
     function showToast(msg, type = 'info') {
       toast.textContent = msg;
       toast.className = 'toast show ' + type;
     }
 
-    function clearToast() {
-      toast.className = 'toast';
-    }
+    function clearToast() { toast.className = 'toast'; }
 
-    function cleanFileName(name, suffix = '-clean') {
+    function makeOutputName(name, suffix = '-clean', extOverride = null) {
       const idx = name.lastIndexOf('.');
-      if (idx === -1) return name + suffix;
-      return name.slice(0, idx) + suffix + name.slice(idx);
+      const base = idx === -1 ? name : name.slice(0, idx);
+      const ext = extOverride || (idx === -1 ? '' : name.slice(idx));
+      return base + suffix + ext;
     }
 
     function triggerDownload(blob, name) {
@@ -658,36 +682,95 @@
       return false;
     }
 
-    function renderEntries(entries, hasGeo = false, riskNote = '') {
-      currentEntries = entries;
-      if (!entries.length && !hasGeo) {
-        statusBar.innerHTML = `<span class="status-ok">✓ No common metadata tags detected</span><span>${escapeHtml(riskNote)}</span>`;
-        tableWrap.innerHTML = `<div class="empty">No standard metadata fields found in this file.</div>`;
+    function renderTable() {
+      const query = tagSearch.value.trim().toLowerCase();
+      const filtered = currentEntries.filter(([key, val]) => {
+        const cls = classifyEntry(key);
+        if (sensitiveOnly && cls === 'normal') return false;
+        if (!query) return true;
+        return key.toLowerCase().includes(query) || String(val).toLowerCase().includes(query);
+      });
+
+      const sensCount = currentEntries.filter(([k]) => classifyEntry(k) !== 'normal').length;
+
+      if (!currentEntries.length && !currentHasGeo) {
+        statusSummary.innerHTML = `<span class="status-ok">✓ No metadata tags detected</span>`;
+        tableWrap.innerHTML = `<div class="empty">No metadata fields found in this file.</div>`;
         return;
       }
 
-      const sensitiveMatch = entries.some(([k]) => /gps|latitude|longitude|author|creator|producer|lastmodifiedby|artist|comment/i.test(k));
-      const statusClass = hasGeo ? 'status-danger' : (sensitiveMatch ? 'status-warn' : 'status-ok');
-      const statusText = hasGeo
-        ? `⚠ ${entries.length} metadata fields found — includes Geolocation`
-        : (sensitiveMatch ? `• ${entries.length} metadata fields found — includes potentially identifying tags` : `• ${entries.length} metadata fields found`);
+      if (currentHasGeo) {
+        statusSummary.innerHTML = `<span class="status-danger">⚠ ${currentEntries.length} fields found · Geolocation present · ${sensCount} sensitive/identifying tags</span>`;
+      } else if (sensCount > 0) {
+        statusSummary.innerHTML = `<span class="status-warn">• ${currentEntries.length} fields found · ${sensCount} sensitive/identifying tags highlighted</span>`;
+      } else {
+        statusSummary.innerHTML = `<span class="status-ok">• ${currentEntries.length} technical/header fields found</span>`;
+      }
 
-      statusBar.innerHTML = `<span class="${statusClass}">${statusText}</span><span>${escapeHtml(riskNote)}</span>`;
+      if (!filtered.length) {
+        tableWrap.innerHTML = `<div class="empty">No matching metadata rows for your current filter.</div>`;
+        return;
+      }
 
-      const rows = entries.map(([key, value]) => `
-        <tr>
-          <th>${escapeHtml(key)}</th>
-          <td>${escapeHtml(value)}</td>
-        </tr>
-      `).join('');
+      const rows = filtered.map(([key, value]) => {
+        const cls = classifyEntry(key);
+        const rowClass = cls === 'geo' ? 'geo-row' : (cls === 'sensitive' ? 'sensitive-row' : '');
+        const badgeHtml = cls === 'geo'
+          ? `<span class="tag-pill tag-geo">GEO</span>`
+          : (cls === 'sensitive' ? `<span class="tag-pill tag-priv">SENSITIVE</span>` : '');
+
+        return `
+          <tr class="${rowClass}">
+            <th>${escapeHtml(key)}${badgeHtml}</th>
+            <td>${escapeHtml(value)}</td>
+          </tr>
+        `;
+      }).join('');
 
       tableWrap.innerHTML = `<table><tbody>${rows}</tbody></table>`;
+    }
+
+    function renderDiff(beforeEntries, afterEntries, actionTitle) {
+      diffSection.classList.add('visible');
+      const beforeMap = new Map(beforeEntries);
+      const afterMap = new Map(afterEntries);
+
+      const removed = [];
+      const changed = [];
+      const kept = [];
+
+      for (const [k, v] of beforeEntries) {
+        if (!afterMap.has(k) || afterMap.get(k) === '') {
+          removed.push(`<div class="diff-item"><span class="removed-key">− ${escapeHtml(k)}</span>: ${escapeHtml(v)}</div>`);
+        } else if (afterMap.get(k) !== v) {
+          changed.push(`<div class="diff-item"><span class="changed-key">~ ${escapeHtml(k)}</span>: ${escapeHtml(v)} → ${escapeHtml(afterMap.get(k))}</div>`);
+        } else {
+          kept.push(`<div class="diff-item"><span class="kept-key">= ${escapeHtml(k)}</span>: ${escapeHtml(v)}</div>`);
+        }
+      }
+
+      for (const [k, v] of afterEntries) {
+        if (!beforeMap.has(k) && v !== '') {
+          changed.push(`<div class="diff-item"><span class="kept-key">+ ${escapeHtml(k)}</span>: ${escapeHtml(v)}</div>`);
+        }
+      }
+
+      diffGrid.innerHTML = `
+        <div class="diff-box">
+          <h4>${escapeHtml(actionTitle)} — Removed (${removed.length})</h4>
+          ${removed.length ? removed.join('') : '<div class="diff-item">None</div>'}
+        </div>
+        <div class="diff-box">
+          <h4>Changed / Added (${changed.length}) &amp; Remaining (${kept.length})</h4>
+          ${(changed.concat(kept)).length ? changed.concat(kept).join('') : '<div class="diff-item">Clean / Empty</div>'}
+        </div>
+      `;
     }
 
     function buildEditorFields(kind, values = {}) {
       fieldGrid.innerHTML = '';
       if (kind === 'pdf') {
-        editorNote.textContent = 'Edit PDF document info fields and click “Save Edited Copy” to download a modified PDF.';
+        editorNote.textContent = 'Edit PDF info dictionary fields and click “Save Edited Copy” to download a modified PDF.';
         saveEditedBtn.disabled = false;
         const fields = [
           ['title', 'Title', values.title || ''],
@@ -722,30 +805,127 @@
             </div>
           `);
         }
+      } else if (kind === 'mp3') {
+        editorNote.textContent = 'Edit MP3 ID3v2 text frames (Title, Artist, Album, Year, Genre, Comment) and save an updated MP3.';
+        saveEditedBtn.disabled = false;
+        const fields = [
+          ['title', 'Title (TIT2)', values.title || ''],
+          ['artist', 'Artist (TPE1)', values.artist || ''],
+          ['album', 'Album (TALB)', values.album || ''],
+          ['year', 'Year (TYER)', values.year || ''],
+          ['genre', 'Genre (TCON)', values.genre || ''],
+          ['comment', 'Comment (COMM)', values.comment || '']
+        ];
+        for (const [id, label, val] of fields) {
+          fieldGrid.insertAdjacentHTML('beforeend', `
+            <div class="field-box">
+              <label for="ed_${id}">${escapeHtml(label)}</label>
+              <input id="ed_${id}" data-field="${id}" type="text" value="${escapeHtml(val)}" />
+            </div>
+          `);
+        }
       } else {
-        editorNote.textContent = kind === 'image'
-          ? 'Browser canvas re-encoding strips image metadata rather than writing custom EXIF tags back into raw image bytes. Use “Strip & Download Clean Copy” above to wipe metadata.'
-          : 'Manual editing is currently enabled for PDF and DOCX/XLSX/PPTX files. Use “Strip & Download Clean Copy” above to remove metadata.';
+        editorNote.textContent = 'Images are stripped by canvas re-encoding rather than rewriting raw EXIF/XMP blocks. Use “Strip & Download Clean Copy” above.';
         saveEditedBtn.disabled = true;
       }
     }
 
-    // --- MP3 ID3v2 / ID3v1 Parser & Stripper ---
-    function parseMp3ID3(buffer) {
+    // --- Deep Image Inspection ---
+    function inspectPngChunks(buffer) {
+      const bytes = new Uint8Array(buffer);
+      const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+      if (bytes.length < 8 || !sig.every((b, i) => bytes[i] === b)) return [];
+      const chunks = [];
+      let pos = 8;
+      while (pos + 12 <= bytes.length) {
+        const len = ((bytes[pos] << 24) | (bytes[pos + 1] << 16) | (bytes[pos + 2] << 8) | bytes[pos + 3]) >>> 0;
+        const type = String.fromCharCode(bytes[pos + 4], bytes[pos + 5], bytes[pos + 6], bytes[pos + 7]);
+        if (!/^[A-Za-z]{4}$/.test(type) || pos + 12 + len > bytes.length) break;
+        if (['tEXt', 'iTXt', 'zTXt', 'eXIf', 'iCCP'].includes(type)) {
+          chunks.push(`${type} (${len} B)`);
+        }
+        pos += 12 + len;
+        if (type === 'IEND') break;
+      }
+      return chunks;
+    }
+
+    async function inspectImageDeep(file, buffer) {
+      const entries = [];
+      const [exifData, iptcData, xmpData, gps] = await Promise.all([
+        exifr.parse(file, { exif: true, gps: true, ifd1: true }).catch(() => null),
+        exifr.iptc(file).catch(() => null),
+        exifr.xmp(file).catch(() => null),
+        exifr.gps(file).catch(() => null)
+      ]);
+
+      const hasGeo = setGeolocationBanner(gps?.latitude, gps?.longitude);
+      if (hasGeo) {
+        entries.push(['Geolocation', `${gps.latitude.toFixed(6)}, ${gps.longitude.toFixed(6)}`]);
+      }
+
+      if (exifData) {
+        for (const [k, v] of Object.entries(exifData)) {
+          const fv = formatValue(v);
+          if (fv !== '') entries.push([`EXIF: ${k}`, fv]);
+        }
+      }
+      if (iptcData) {
+        for (const [k, v] of Object.entries(iptcData)) {
+          const fv = formatValue(v);
+          if (fv !== '') entries.push([`IPTC: ${k}`, fv]);
+        }
+      }
+      if (xmpData) {
+        for (const [k, v] of Object.entries(xmpData)) {
+          const fv = formatValue(v);
+          if (fv !== '') entries.push([`XMP: ${k}`, fv]);
+        }
+      }
+
+      const pngChunks = inspectPngChunks(buffer);
+      if (pngChunks.length) {
+        entries.push(['PNG Metadata/Profile Chunks', pngChunks.join(', ')]);
+      }
+
+      return { entries, hasGeo };
+    }
+
+    // --- MP3 ID3v2 / ID3v1 Parser, Editor & Stripper ---
+    function getMp3AudioBounds(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let start = 0;
+      let end = bytes.length;
+      if (bytes.length >= 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+        const size = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
+        start = Math.min(10 + size, bytes.length);
+      }
+      if (end - start >= 128) {
+        const tail = bytes.subarray(end - 128, end);
+        if (tail[0] === 0x54 && tail[1] === 0x41 && tail[2] === 0x47) {
+          end -= 128;
+        }
+      }
+      return { start, end };
+    }
+
+    function parseMp3Deep(buffer) {
       const bytes = new Uint8Array(buffer);
       const entries = [];
+      const tagMap = { title: '', artist: '', album: '', year: '', genre: '', comment: '' };
 
       if (bytes.length >= 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
         const major = bytes[3];
         const size = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
         const id3v2Size = 10 + size;
         entries.push(['ID3v2 Version', `2.${major}.${bytes[4]}`]);
-        entries.push(['ID3v2 Header Size', `${id3v2Size} bytes`]);
+        entries.push(['ID3v2 Tag Size', `${id3v2Size} bytes`]);
 
         const labels = {
           TIT2: 'Title', TPE1: 'Artist', TALB: 'Album', TYER: 'Year',
           TDRC: 'Recording Date', TCON: 'Genre', TRCK: 'Track',
-          TENC: 'Encoded By', TSSE: 'Encoder', TPOS: 'Disc', COMM: 'Comment'
+          TENC: 'Encoded By', TSSE: 'Encoder', TPOS: 'Disc', COMM: 'Comment',
+          TXXX: 'Custom Text (TXXX)', USLT: 'Lyrics (USLT)'
         };
         let pos = 10;
         const end = Math.min(id3v2Size, bytes.length);
@@ -761,13 +941,30 @@
           pos += 10;
           if (frameSize <= 0 || pos + frameSize > end) break;
 
-          if (frameId.startsWith('T')) {
+          if (frameId === 'COMM') {
+            const enc = bytes[pos];
+            const raw = bytes.subarray(pos + 4, pos + frameSize);
+            const text = (enc === 3 ? decoderUtf8.decode(raw) : decoderLatin.decode(raw)).replace(/\0/g, '').trim();
+            if (text) {
+              entries.push(['Comment', text]);
+              if (!tagMap.comment) tagMap.comment = text;
+            }
+          } else if (frameId.startsWith('T')) {
             const enc = bytes[pos];
             const raw = bytes.subarray(pos + 1, pos + frameSize);
             const text = (enc === 3 ? decoderUtf8.decode(raw) : decoderLatin.decode(raw)).replace(/\0/g, '').trim();
-            if (text) entries.push([labels[frameId] || frameId, text]);
+            if (text) {
+              entries.push([labels[frameId] || frameId, text]);
+              if (frameId === 'TIT2') tagMap.title = text;
+              if (frameId === 'TPE1') tagMap.artist = text;
+              if (frameId === 'TALB') tagMap.album = text;
+              if (frameId === 'TYER' || frameId === 'TDRC') tagMap.year = text;
+              if (frameId === 'TCON') tagMap.genre = text;
+            }
           } else if (frameId === 'APIC') {
             entries.push(['Embedded Cover Art', `${frameSize} bytes`]);
+          } else {
+            entries.push([labels[frameId] || `Frame ${frameId}`, `${frameSize} bytes`]);
           }
           pos += frameSize;
         }
@@ -782,35 +979,104 @@
           const artist = clean(tail.subarray(33, 63));
           const album = clean(tail.subarray(63, 93));
           const year = clean(tail.subarray(93, 97));
-          if (title) entries.push(['ID3v1 Title', title]);
-          if (artist) entries.push(['ID3v1 Artist', artist]);
-          if (album) entries.push(['ID3v1 Album', album]);
-          if (year) entries.push(['ID3v1 Year', year]);
+          if (title) { entries.push(['ID3v1 Title', title]); if (!tagMap.title) tagMap.title = title; }
+          if (artist) { entries.push(['ID3v1 Artist', artist]); if (!tagMap.artist) tagMap.artist = artist; }
+          if (album) { entries.push(['ID3v1 Album', album]); if (!tagMap.album) tagMap.album = album; }
+          if (year) { entries.push(['ID3v1 Year', year]); if (!tagMap.year) tagMap.year = year; }
         }
       }
 
-      return entries;
+      const { start, end } = getMp3AudioBounds(buffer);
+      entries.push(['Audio Stream Slice', `${end - start} bytes (offset ${start}..${end})`]);
+      return { entries, tagMap };
+    }
+
+    function encodeSyncsafe(val) {
+      return [
+        (val >> 21) & 0x7f,
+        (val >> 14) & 0x7f,
+        (val >> 7) & 0x7f,
+        val & 0x7f
+      ];
+    }
+
+    function buildId3v23Frame(id, text) {
+      const encoder = new TextEncoder();
+      const encoded = encoder.encode(text);
+      const payload = new Uint8Array(1 + encoded.length);
+      payload[0] = 3; // UTF-8
+      payload.set(encoded, 1);
+
+      const frame = new Uint8Array(10 + payload.length);
+      for (let i = 0; i < 4; i++) frame[i] = id.charCodeAt(i);
+      const size = payload.length;
+      frame[4] = (size >>> 24) & 0xff;
+      frame[5] = (size >>> 16) & 0xff;
+      frame[6] = (size >>> 8) & 0xff;
+      frame[7] = size & 0xff;
+      frame[8] = 0;
+      frame[9] = 0;
+      frame.set(payload, 10);
+      return frame;
+    }
+
+    function buildCommFrame(commentText) {
+      const encoder = new TextEncoder();
+      const textBytes = encoder.encode(commentText);
+      // encoding(1) + lang(3) + shortDescTerminator(1) + text
+      const payload = new Uint8Array(1 + 3 + 1 + textBytes.length);
+      payload[0] = 3;
+      payload[1] = 101; // 'e'
+      payload[2] = 110; // 'n'
+      payload[3] = 103; // 'g'
+      payload[4] = 0;
+      payload.set(textBytes, 5);
+
+      const frame = new Uint8Array(10 + payload.length);
+      frame.set([67, 79, 77, 77], 0); // COMM
+      const size = payload.length;
+      frame[4] = (size >>> 24) & 0xff;
+      frame[5] = (size >>> 16) & 0xff;
+      frame[6] = (size >>> 8) & 0xff;
+      frame[7] = size & 0xff;
+      frame.set(payload, 10);
+      return frame;
+    }
+
+    function writeMp3Tags(buffer, fields) {
+      const { start, end } = getMp3AudioBounds(buffer);
+      const audioBytes = new Uint8Array(buffer).subarray(start, end);
+      const frames = [];
+
+      if (fields.title) frames.push(buildId3v23Frame('TIT2', fields.title));
+      if (fields.artist) frames.push(buildId3v23Frame('TPE1', fields.artist));
+      if (fields.album) frames.push(buildId3v23Frame('TALB', fields.album));
+      if (fields.year) frames.push(buildId3v23Frame('TYER', fields.year));
+      if (fields.genre) frames.push(buildId3v23Frame('TCON', fields.genre));
+      if (fields.comment) frames.push(buildCommFrame(fields.comment));
+
+      const framesTotal = frames.reduce((acc, f) => acc + f.length, 0);
+      const header = new Uint8Array(10);
+      header.set([73, 68, 51, 3, 0, 0], 0); // ID3v2.3.0
+      header.set(encodeSyncsafe(framesTotal), 6);
+
+      const combined = new Uint8Array(header.length + framesTotal + audioBytes.length);
+      combined.set(header, 0);
+      let offset = header.length;
+      for (const f of frames) {
+        combined.set(f, offset);
+        offset += f.length;
+      }
+      combined.set(audioBytes, offset);
+      return new Blob([combined], { type: 'audio/mpeg' });
     }
 
     function stripMp3ID3(buffer) {
-      const bytes = new Uint8Array(buffer);
-      let start = 0;
-      let end = bytes.length;
-
-      if (bytes.length >= 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
-        const size = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
-        start = Math.min(10 + size, bytes.length);
-      }
-      if (end - start >= 128) {
-        const tail = bytes.subarray(end - 128, end);
-        if (tail[0] === 0x54 && tail[1] === 0x41 && tail[2] === 0x47) {
-          end -= 128;
-        }
-      }
-      return new Blob([bytes.subarray(start, end)], { type: 'audio/mpeg' });
+      const { start, end } = getMp3AudioBounds(buffer);
+      return new Blob([new Uint8Array(buffer).subarray(start, end)], { type: 'audio/mpeg' });
     }
 
-    // --- Office (DOCX / XLSX / PPTX) XML Helpers ---
+    // --- Office (DOCX / XLSX / PPTX) Helpers ---
     function setXmlTagText(xmlDoc, localName, newValue) {
       const elements = xmlDoc.getElementsByTagName('*');
       for (let i = 0; i < elements.length; i++) {
@@ -833,8 +1099,10 @@
 
     async function inspectAndModifyOfficeZip(buffer, updates = null, stripAll = false) {
       const zip = await JSZip.loadAsync(buffer);
+      const archivePaths = Object.keys(zip.files).filter((k) => !zip.files[k].dir);
       const coreFile = zip.file('docProps/core.xml');
       const appFile = zip.file('docProps/app.xml');
+      const customFile = zip.file('docProps/custom.xml');
       const entries = [];
       const editorVals = { title: '', creator: '', subject: '', lastModifiedBy: '' };
 
@@ -851,13 +1119,13 @@
         const modified = getXmlTagText(coreDoc, 'modified');
         const revision = getXmlTagText(coreDoc, 'revision');
 
-        if (editorVals.title) entries.push(['Title', editorVals.title]);
-        if (editorVals.creator) entries.push(['Creator / Author', editorVals.creator]);
-        if (editorVals.subject) entries.push(['Subject', editorVals.subject]);
-        if (editorVals.lastModifiedBy) entries.push(['Last Modified By', editorVals.lastModifiedBy]);
-        if (revision) entries.push(['Revision', revision]);
-        if (created) entries.push(['Created', created]);
-        if (modified) entries.push(['Modified', modified]);
+        if (editorVals.title) entries.push(['Core: Title', editorVals.title]);
+        if (editorVals.creator) entries.push(['Core: Creator / Author', editorVals.creator]);
+        if (editorVals.subject) entries.push(['Core: Subject', editorVals.subject]);
+        if (editorVals.lastModifiedBy) entries.push(['Core: Last Modified By', editorVals.lastModifiedBy]);
+        if (revision) entries.push(['Core: Revision', revision]);
+        if (created) entries.push(['Core: Created', created]);
+        if (modified) entries.push(['Core: Modified', modified]);
       }
 
       if (appFile) {
@@ -865,15 +1133,25 @@
         const appDoc = new DOMParser().parseFromString(appStr, 'application/xml');
         const appName = getXmlTagText(appDoc, 'Application');
         const company = getXmlTagText(appDoc, 'Company');
-        if (appName) entries.push(['Application', appName]);
-        if (company) entries.push(['Company', company]);
+        const manager = getXmlTagText(appDoc, 'Manager');
+        const totalTime = getXmlTagText(appDoc, 'TotalTime');
+        if (appName) entries.push(['App: Application', appName]);
+        if (company) entries.push(['App: Company', company]);
+        if (manager) entries.push(['App: Manager', manager]);
+        if (totalTime) entries.push(['App: Total Edit Time (min)', totalTime]);
 
         if (stripAll) {
-          setXmlTagText(appDoc, 'Application', '');
-          setXmlTagText(appDoc, 'Company', '');
-          setXmlTagText(appDoc, 'Manager', '');
+          for (const tag of ['Application', 'Company', 'Manager', 'TotalTime']) {
+            setXmlTagText(appDoc, tag, '');
+          }
           zip.file('docProps/app.xml', new XMLSerializer().serializeToString(appDoc));
         }
+      }
+
+      if (customFile) {
+        const customStr = await customFile.async('string');
+        entries.push(['Custom Properties XML', `${customStr.length} chars present`]);
+        if (stripAll) zip.remove('docProps/custom.xml');
       }
 
       if (coreDoc && (stripAll || updates)) {
@@ -890,6 +1168,9 @@
         zip.file('docProps/core.xml', new XMLSerializer().serializeToString(coreDoc));
       }
 
+      entries.push(['Archive Parts Count', `${archivePaths.length} files`]);
+      entries.push(['Archive Sample Entries', archivePaths.slice(0, 8).join(', ')]);
+
       const outBlob = (stripAll || updates)
         ? await zip.generateAsync({ type: 'blob' })
         : null;
@@ -897,7 +1178,51 @@
       return { entries, editorVals, outBlob };
     }
 
-    // --- File Loading & Rendering ---
+    // --- PDF Deep Inspector ---
+    async function inspectPdfDeep(buffer) {
+      const pdfDoc = await PDFLib.PDFDocument.load(buffer, { ignoreEncryption: true });
+      const rawTitle = pdfDoc.getTitle() || '';
+      const rawAuthor = pdfDoc.getAuthor() || '';
+      const rawSubject = pdfDoc.getSubject() || '';
+      const rawKeywords = pdfDoc.getKeywords() || '';
+      const rawCreator = pdfDoc.getCreator() || '';
+      const rawProducer = pdfDoc.getProducer() || '';
+
+      const pairs = [
+        ['PDF: Title', rawTitle],
+        ['PDF: Author', rawAuthor],
+        ['PDF: Subject', rawSubject],
+        ['PDF: Keywords', rawKeywords],
+        ['PDF: Creator', rawCreator],
+        ['PDF: Producer', rawProducer],
+        ['PDF: Creation Date', pdfDoc.getCreationDate()?.toISOString()],
+        ['PDF: Modification Date', pdfDoc.getModificationDate()?.toISOString()],
+        ['PDF: Page Count', pdfDoc.getPageCount()],
+        ['PDF: Encrypted Flag', String(Boolean(pdfDoc.isEncrypted))]
+      ].filter(([, v]) => v !== undefined && v !== null && v !== '');
+
+      // Check for embedded XMP packet string in raw bytes
+      const textSnippet = new TextDecoder('latin1').decode(new Uint8Array(buffer).subarray(0, Math.min(buffer.byteLength, 250000)));
+      const headerMatch = textSnippet.match(/^%PDF-(\d+\.\d+)/);
+      if (headerMatch) pairs.unshift(['PDF: Header Version', headerMatch[1]]);
+      if (textSnippet.includes('<?xpacket')) {
+        pairs.push(['PDF: XMP Packet', 'Detected in document stream']);
+      }
+
+      return {
+        entries: pairs,
+        editorVals: {
+          title: rawTitle,
+          author: rawAuthor,
+          subject: rawSubject,
+          keywords: rawKeywords,
+          creator: rawCreator,
+          producer: rawProducer
+        }
+      };
+    }
+
+    // --- Queue & Loading ---
     function isOfficeFile(file) {
       return /\.(docx|xlsx|pptx)$/i.test(file.name);
     }
@@ -909,12 +1234,15 @@
 
       const file = fileQueue[index];
       clearToast();
+      diffSection.classList.remove('visible');
       setGeolocationBanner(null, null);
       currentFile = file;
       currentBuffer = await file.arrayBuffer();
+      currentHasGeo = false;
 
+      const hashShort = await sha256Hex(currentBuffer);
       fileNameEl.textContent = file.name;
-      fileSubEl.textContent = `${file.type || 'Document/Archive'} · ${formatBytes(file.size)}`;
+      fileSubEl.textContent = `${file.type || 'Binary/Archive'} · ${formatBytes(file.size)} · SHA-256 ${hashShort}…`;
       resultCard.classList.add('visible');
       stripBtn.disabled = false;
 
@@ -925,98 +1253,67 @@
         buildEditorFields('image');
 
         try {
-          const [data, gps] = await Promise.all([
-            exifr.parse(file, true),
-            exifr.gps(file).catch(() => null)
-          ]);
-          const hasGeo = setGeolocationBanner(gps?.latitude, gps?.longitude);
-          const entries = [];
-          if (hasGeo) {
-            entries.push(['Geolocation', `${gps.latitude.toFixed(6)}, ${gps.longitude.toFixed(6)}`]);
-          }
-          if (data) {
-            for (const [k, v] of Object.entries(data)) {
-              const formatted = formatValue(v);
-              if (formatted !== '') entries.push([k, formatted]);
-            }
-          }
-          renderEntries(entries, hasGeo, 'Clean copy re-encoded via Canvas');
-        } catch (err) {
-          renderEntries([], false, 'Could not parse extended EXIF');
+          const { entries, hasGeo } = await inspectImageDeep(file, currentBuffer);
+          currentHasGeo = hasGeo;
+          currentEntries = entries;
+          renderTable();
+        } catch {
+          currentEntries = [];
+          renderTable();
         }
       } else if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
         currentKind = 'pdf';
         thumb.textContent = '📑';
         try {
-          const pdfDoc = await PDFLib.PDFDocument.load(currentBuffer, { ignoreEncryption: true });
-          const rawTitle = pdfDoc.getTitle() || '';
-          const rawAuthor = pdfDoc.getAuthor() || '';
-          const rawSubject = pdfDoc.getSubject() || '';
-          const rawKeywords = pdfDoc.getKeywords() || '';
-          const rawCreator = pdfDoc.getCreator() || '';
-          const rawProducer = pdfDoc.getProducer() || '';
-
-          buildEditorFields('pdf', {
-            title: rawTitle,
-            author: rawAuthor,
-            subject: rawSubject,
-            keywords: rawKeywords,
-            creator: rawCreator,
-            producer: rawProducer
-          });
-
-          const pairs = [
-            ['Title', rawTitle],
-            ['Author', rawAuthor],
-            ['Subject', rawSubject],
-            ['Keywords', rawKeywords],
-            ['Creator', rawCreator],
-            ['Producer', rawProducer],
-            ['Creation Date', pdfDoc.getCreationDate()?.toISOString()],
-            ['Modification Date', pdfDoc.getModificationDate()?.toISOString()],
-            ['Pages', pdfDoc.getPageCount()]
-          ].filter(([, v]) => v !== undefined && v !== null && v !== '');
-          renderEntries(pairs, false, 'Wipes or edits PDF info fields');
-        } catch (err) {
+          const { entries, editorVals } = await inspectPdfDeep(currentBuffer);
+          buildEditorFields('pdf', editorVals);
+          currentEntries = entries;
+          renderTable();
+        } catch {
           buildEditorFields('image');
-          renderEntries([], false, 'Encrypted or unreadable PDF header');
-          showToast('This PDF may be encrypted or use an unsupported structure.', 'error');
+          currentEntries = [];
+          renderTable();
+          showToast('Could not parse this PDF header (it may be encrypted or malformed).', 'error');
         }
       } else if (file.type === 'audio/mpeg' || file.name.toLowerCase().endsWith('.mp3')) {
         currentKind = 'mp3';
         thumb.textContent = '🎵';
-        buildEditorFields('mp3');
-        const entries = parseMp3ID3(currentBuffer);
-        renderEntries(entries, false, 'Strips ID3v1 & ID3v2 tags');
+        const { entries, tagMap } = parseMp3Deep(currentBuffer);
+        buildEditorFields('mp3', tagMap);
+        currentEntries = entries;
+        renderTable();
       } else if (isOfficeFile(file)) {
         currentKind = 'office';
         thumb.textContent = '📘';
         try {
           const { entries, editorVals } = await inspectAndModifyOfficeZip(currentBuffer);
           buildEditorFields('office', editorVals);
-          renderEntries(entries, false, 'Inspects & edits Office core/app XML properties');
-        } catch (err) {
+          currentEntries = entries;
+          renderTable();
+        } catch {
           buildEditorFields('image');
-          renderEntries([], false, 'Could not read Office archive properties');
-          showToast('Unable to inspect Office file XML properties.', 'error');
+          currentEntries = [];
+          renderTable();
+          showToast('Could not read Office archive XML properties.', 'error');
         }
       } else {
         currentKind = null;
         thumb.textContent = '❓';
         stripBtn.disabled = true;
         buildEditorFields('image');
-        renderEntries([], false, 'Unsupported file format');
-        showToast('Unsupported format. Try JPEG, PNG, WebP, PDF, MP3, DOCX, XLSX, or PPTX.', 'error');
+        currentEntries = [];
+        renderTable();
+        showToast('Unsupported file format. Try JPEG, PNG, WebP, PDF, MP3, DOCX, XLSX, or PPTX.', 'error');
       }
     }
 
     function renderQueuePills() {
-      if (fileQueue.length <= 1) {
+      if (!fileQueue.length) {
         queueBar.classList.remove('visible');
         return;
       }
       queueBar.classList.add('visible');
-      queueLabel.textContent = `${fileQueue.length} files loaded:`;
+      queueLabel.textContent = `${fileQueue.length} file(s) in queue:`;
       queuePills.innerHTML = fileQueue.map((f, idx) => `
         <button type="button" class="q-btn ${idx === activeIndex ? 'active' : ''}" data-idx="${idx}">
           ${escapeHtml(f.name)}
@@ -1035,70 +1332,123 @@
       loadQueueItem(0);
     }
 
-    // --- Strip & Download ---
+    // --- Strip Single File & Verify Diff ---
+    async function stripBufferForFile(file, buffer, kind) {
+      if (kind === 'image') {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        await new Promise((res, rej) => {
+          img.onload = res;
+          img.onerror = rej;
+          img.src = url;
+        });
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+
+        const outType = file.type === 'image/png' ? 'image/png'
+          : file.type === 'image/webp' ? 'image/webp'
+          : 'image/jpeg';
+        const quality = outType === 'image/png' ? undefined : 0.92;
+        const blob = await new Promise((res) => canvas.toBlob(res, outType, quality));
+        const outBuf = await blob.arrayBuffer();
+        const { entries: afterEntries } = await inspectImageDeep(new File([blob], file.name, { type: outType }), outBuf);
+        return { blob, outName: makeOutputName(file.name, '-clean'), afterEntries };
+      }
+
+      if (kind === 'pdf') {
+        const pdfDoc = await PDFLib.PDFDocument.load(buffer, { ignoreEncryption: true });
+        pdfDoc.setTitle('');
+        pdfDoc.setAuthor('');
+        pdfDoc.setSubject('');
+        pdfDoc.setKeywords([]);
+        pdfDoc.setCreator('');
+        pdfDoc.setProducer('');
+        const cleanBytes = await pdfDoc.save();
+        const blob = new Blob([cleanBytes], { type: 'application/pdf' });
+        const { entries: afterEntries } = await inspectPdfDeep(cleanBytes.buffer);
+        return { blob, outName: makeOutputName(file.name, '-clean'), afterEntries };
+      }
+
+      if (kind === 'mp3') {
+        const blob = stripMp3ID3(buffer);
+        const outBuf = await blob.arrayBuffer();
+        const { entries: afterEntries } = parseMp3Deep(outBuf);
+        return { blob, outName: makeOutputName(file.name, '-clean'), afterEntries };
+      }
+
+      if (kind === 'office') {
+        const { outBlob } = await inspectAndModifyOfficeZip(buffer, null, true);
+        const outBuf = await outBlob.arrayBuffer();
+        const { entries: afterEntries } = await inspectAndModifyOfficeZip(outBuf);
+        return { blob: outBlob, outName: makeOutputName(file.name, '-clean'), afterEntries };
+      }
+
+      return null;
+    }
+
     stripBtn.addEventListener('click', async () => {
       if (!currentFile || !currentKind) return;
       stripBtn.disabled = true;
       stripBtn.textContent = 'Cleaning...';
 
+      const beforeSnapshot = [...currentEntries];
       try {
-        if (currentKind === 'image') {
-          const img = new Image();
-          const url = URL.createObjectURL(currentFile);
-          await new Promise((res, rej) => {
-            img.onload = res;
-            img.onerror = rej;
-            img.src = url;
-          });
-          const canvas = document.createElement('canvas');
-          canvas.width = img.naturalWidth;
-          canvas.height = img.naturalHeight;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0);
-          URL.revokeObjectURL(url);
-
-          const outType = currentFile.type === 'image/png' ? 'image/png'
-            : currentFile.type === 'image/webp' ? 'image/webp'
-            : 'image/jpeg';
-          const quality = outType === 'image/png' ? undefined : 0.92;
-
-          const blob = await new Promise((res) => canvas.toBlob(res, outType, quality));
-          const outName = cleanFileName(currentFile.name);
-          triggerDownload(blob, outName);
-
-          // Quick re-check on stripped image
-          const remaining = await exifr.parse(blob, true).catch(() => null);
-          const count = remaining ? Object.keys(remaining).length : 0;
-          showToast(`Downloaded ${outName} (${formatBytes(blob.size)}) · Remaining EXIF keys: ${count}.`, 'success');
-        } else if (currentKind === 'pdf') {
-          const pdfDoc = await PDFLib.PDFDocument.load(currentBuffer, { ignoreEncryption: true });
-          pdfDoc.setTitle('');
-          pdfDoc.setAuthor('');
-          pdfDoc.setSubject('');
-          pdfDoc.setKeywords([]);
-          pdfDoc.setCreator('');
-          pdfDoc.setProducer('');
-          const cleanBytes = await pdfDoc.save();
-          const blob = new Blob([cleanBytes], { type: 'application/pdf' });
-          const outName = cleanFileName(currentFile.name);
-          triggerDownload(blob, outName);
-          showToast(`Downloaded ${outName} (${formatBytes(blob.size)}) with PDF metadata cleared.`, 'success');
-        } else if (currentKind === 'mp3') {
-          const blob = stripMp3ID3(currentBuffer);
-          const outName = cleanFileName(currentFile.name);
-          triggerDownload(blob, outName);
-          showToast(`Downloaded ${outName} (${formatBytes(blob.size)}) with ID3 tags removed.`, 'success');
-        } else if (currentKind === 'office') {
-          const { outBlob } = await inspectAndModifyOfficeZip(currentBuffer, null, true);
-          const outName = cleanFileName(currentFile.name);
-          triggerDownload(outBlob, outName);
-          showToast(`Downloaded ${outName} (${formatBytes(outBlob.size)}) with Office metadata cleared.`, 'success');
-        }
-      } catch (err) {
+        const res = await stripBufferForFile(currentFile, currentBuffer, currentKind);
+        if (!res) return;
+        triggerDownload(res.blob, res.outName);
+        renderDiff(beforeSnapshot, res.afterEntries, 'Stripped Copy');
+        showToast(`Downloaded ${res.outName} (${formatBytes(res.blob.size)}) and verified post-strip metadata.`, 'success');
+      } catch {
         showToast('Could not strip metadata from this file.', 'error');
       } finally {
         stripBtn.disabled = false;
         stripBtn.textContent = 'Strip & Download Clean Copy';
+      }
+    });
+
+    // --- Batch Strip All to ZIP ---
+    batchZipBtn.addEventListener('click', async () => {
+      if (!fileQueue.length) return;
+      batchZipBtn.disabled = true;
+      batchZipBtn.textContent = 'Packaging ZIP...';
+
+      try {
+        const zip = new JSZip();
+        let cleanedCount = 0;
+
+        for (const f of fileQueue) {
+          const buf = await f.arrayBuffer();
+          let kind = null;
+          if (f.type.startsWith('image/')) kind = 'image';
+          else if (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')) kind = 'pdf';
+          else if (f.type === 'audio/mpeg' || f.name.toLowerCase().endsWith('.mp3')) kind = 'mp3';
+          else if (isOfficeFile(f)) kind = 'office';
+
+          if (!kind) continue;
+          const res = await stripBufferForFile(f, buf, kind);
+          if (res) {
+            zip.file(res.outName, await res.blob.arrayBuffer());
+            cleanedCount++;
+          }
+        }
+
+        if (!cleanedCount) {
+          showToast('No supported files in the queue could be packaged.', 'error');
+          return;
+        }
+
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        triggerDownload(zipBlob, 'cleanmeta-batch-cleaned.zip');
+        showToast(`Bundled ${cleanedCount} cleaned file(s) into cleanmeta-batch-cleaned.zip (${formatBytes(zipBlob.size)}).`, 'success');
+      } catch {
+        showToast('Batch ZIP creation failed.', 'error');
+      } finally {
+        batchZipBtn.disabled = false;
+        batchZipBtn.textContent = '📦 Strip All to ZIP';
       }
     });
 
@@ -1108,9 +1458,11 @@
       saveEditedBtn.disabled = true;
       saveEditedBtn.textContent = 'Saving...';
 
+      const beforeSnapshot = [...currentEntries];
+      const getVal = (f) => document.querySelector(`[data-field="${f}"]`)?.value ?? '';
+
       try {
         if (currentKind === 'pdf') {
-          const getVal = (f) => document.querySelector(`[data-field="${f}"]`)?.value ?? '';
           const pdfDoc = await PDFLib.PDFDocument.load(currentBuffer, { ignoreEncryption: true });
           pdfDoc.setTitle(getVal('title'));
           pdfDoc.setAuthor(getVal('author'));
@@ -1122,11 +1474,13 @@
 
           const outBytes = await pdfDoc.save();
           const blob = new Blob([outBytes], { type: 'application/pdf' });
-          const outName = cleanFileName(currentFile.name, '-edited');
+          const outName = makeOutputName(currentFile.name, '-edited');
           triggerDownload(blob, outName);
+
+          const { entries: afterEntries } = await inspectPdfDeep(outBytes.buffer);
+          renderDiff(beforeSnapshot, afterEntries, 'Edited PDF');
           showToast(`Downloaded ${outName} (${formatBytes(blob.size)}) with updated PDF metadata.`, 'success');
         } else if (currentKind === 'office') {
-          const getVal = (f) => document.querySelector(`[data-field="${f}"]`)?.value ?? '';
           const updates = {
             title: getVal('title'),
             creator: getVal('creator'),
@@ -1134,11 +1488,32 @@
             lastModifiedBy: getVal('lastModifiedBy')
           };
           const { outBlob } = await inspectAndModifyOfficeZip(currentBuffer, updates, false);
-          const outName = cleanFileName(currentFile.name, '-edited');
+          const outName = makeOutputName(currentFile.name, '-edited');
           triggerDownload(outBlob, outName);
+
+          const outBuf = await outBlob.arrayBuffer();
+          const { entries: afterEntries } = await inspectAndModifyOfficeZip(outBuf);
+          renderDiff(beforeSnapshot, afterEntries, 'Edited Office File');
           showToast(`Downloaded ${outName} (${formatBytes(outBlob.size)}) with updated Office metadata.`, 'success');
+        } else if (currentKind === 'mp3') {
+          const fields = {
+            title: getVal('title'),
+            artist: getVal('artist'),
+            album: getVal('album'),
+            year: getVal('year'),
+            genre: getVal('genre'),
+            comment: getVal('comment')
+          };
+          const blob = writeMp3Tags(currentBuffer, fields);
+          const outName = makeOutputName(currentFile.name, '-edited');
+          triggerDownload(blob, outName);
+
+          const outBuf = await blob.arrayBuffer();
+          const { entries: afterEntries } = parseMp3Deep(outBuf);
+          renderDiff(beforeSnapshot, afterEntries, 'Edited MP3 ID3v2.3');
+          showToast(`Downloaded ${outName} (${formatBytes(blob.size)}) with updated ID3v2 tags.`, 'success');
         }
-      } catch (err) {
+      } catch {
         showToast('Could not save edited metadata for this file.', 'error');
       } finally {
         saveEditedBtn.disabled = false;
@@ -1150,16 +1525,41 @@
       fieldGrid.querySelectorAll('input').forEach((inp) => { inp.value = ''; });
     });
 
+    tagSearch.addEventListener('input', renderTable);
+
+    sensitiveOnlyBtn.addEventListener('click', () => {
+      sensitiveOnly = !sensitiveOnly;
+      sensitiveOnlyBtn.classList.toggle('active-filter', sensitiveOnly);
+      renderTable();
+    });
+
     copyJsonBtn.addEventListener('click', async () => {
       const payload = {
         fileName: currentFile?.name || null,
+        fileSize: currentFile?.size || 0,
         metadata: Object.fromEntries(currentEntries)
       };
       try {
         await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
-        showToast('Copied metadata report as JSON to clipboard.', 'success');
+        showToast('Copied metadata report as JSON.', 'success');
       } catch {
-        showToast('Clipboard access was blocked by the browser.', 'error');
+        showToast('Clipboard access blocked by browser.', 'error');
+      }
+    });
+
+    copyMdBtn.addEventListener('click', async () => {
+      const lines = [
+        `### Metadata Report: \`${currentFile?.name || 'file'}\``,
+        '',
+        '| Field | Value |',
+        '| --- | --- |',
+        ...currentEntries.map(([k, v]) => `| ${String(k).replace(/\|/g, '\\|')} | ${String(v).replace(/\|/g, '\\|').replace(/\n/g, ' ')} |`)
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        showToast('Copied metadata report as Markdown table.', 'success');
+      } catch {
+        showToast('Clipboard access blocked by browser.', 'error');
       }
     });
 
@@ -1170,9 +1570,14 @@
       currentKind = null;
       currentBuffer = null;
       currentEntries = [];
+      currentHasGeo = false;
+      sensitiveOnly = false;
+      sensitiveOnlyBtn.classList.remove('active-filter');
+      tagSearch.value = '';
       fileInput.value = '';
       queueBar.classList.remove('visible');
       resultCard.classList.remove('visible');
+      diffSection.classList.remove('visible');
       setGeolocationBanner(null, null);
       clearToast();
     });
